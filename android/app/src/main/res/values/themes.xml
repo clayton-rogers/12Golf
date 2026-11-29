@@ -1,0 +1,4 @@
+<resources>
+    <!-- Plain platform theme: the actual UI is drawn by Compose (Material3). -->
+    <style name="Theme.12Golf" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

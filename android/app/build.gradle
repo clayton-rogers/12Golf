@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+    // The Compose compiler is a Kotlin plugin; required even though almost all
+    // sources are Java (ComposeGlue.kt is the one Kotlin file).
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'ca.claytonrogers.golf12'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "ca.claytonrogers.golf12"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Enables the Compose build-time transform and, for Kotlin 1.9.x, makes
+    // AGP pick up kotlinCompilerExtensionVersion below.
+    buildFeatures {
+        compose true
+    }
+
+    // Compose compiler for Kotlin 1.9.x (1.5.10 is the matching version for
+    // Kotlin 1.9.22). Required for @Composable functions to compile.
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.10"
+    }
+}
+
+dependencies {
+    def composeBom = platform('androidx.compose:compose-bom:2024.02.02')
+    implementation composeBom
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.9.2'
+
+    // Firebase Realtime Database (free Spark plan). Initialized with an explicit
+    // database URL in Phase 3 — no google-services plugin required.
+    def firebaseBom = platform('com.google.firebase:firebase-bom:33.3.0')
+    implementation firebaseBom
+    implementation 'com.google.firebase:firebase-database'
+
+    testImplementation 'junit:junit:4.13.2'
+}
