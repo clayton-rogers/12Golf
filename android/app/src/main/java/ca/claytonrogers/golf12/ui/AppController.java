@@ -183,10 +183,12 @@ public class AppController implements GameRoom.Listener {
 
         ui.round = s.round;
         ui.myTurn = s.myTurn;
+        ui.gameState = s.gameState;
         ui.gameOver = s.gameOver;
         ui.gamePrompt = s.gameState == null ? "" : s.gameState.toString();
         ui.canAct = s.canAct();
         ui.myHand = s.myHand;
+        ui.opponentHand = s.opponentHand;
         ui.drawPile = s.drawPile;
         ui.discardPile = s.discardPile;
         // Live scores (as in the original): revealed cards only — face-down cards
@@ -271,10 +273,12 @@ public class AppController implements GameRoom.Listener {
         ui.opponentJoined = false;
         ui.round = 0;
         ui.myTurn = false;
+        ui.gameState = null;
         ui.gameOver = false;
         ui.gamePrompt = "";
         ui.canAct = false;
         ui.myHand = null;
+        ui.opponentHand = null;
         ui.drawPile = null;
         ui.discardPile = null;
         ui.player0Score = 0;

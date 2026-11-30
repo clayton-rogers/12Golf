@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ca.claytonrogers.golf12.logic.Deck;
+import ca.claytonrogers.golf12.logic.GameState;
 import ca.claytonrogers.golf12.logic.Hand;
 import ca.claytonrogers.golf12.logic.ScoreCard;
 
@@ -81,10 +82,12 @@ public final class UiState {
 
     public int round;                      // 1-based
     public boolean myTurn;
+    public GameState gameState;            // current turn phase (null before the deal)
     public String gamePrompt;              // GameState.toString()
     public boolean gameOver;
     public boolean canAct;                 // myTurn && !gameOver (opponent moves gated out)
     public Hand myHand;                    // null until the game is dealt
+    public Hand opponentHand;              // null until the game is dealt
     public Deck drawPile;
     public Deck discardPile;
     public int player0Score;               // live score: revealed cards only (face-down = 0)

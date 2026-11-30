@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark counterpart of res/values/themes.xml; selected automatically by the
+         device's light/dark setting so the window background matches Compose. -->
+    <style name="Theme.12Golf" parent="android:Theme.Material.NoActionBar" />
+</resources>

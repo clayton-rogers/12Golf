@@ -64,6 +64,105 @@ Requirements: JDK 17, Android SDK 34 (Android Studio handles both).
 `local.properties` (with `sdk.dir=...`) is gitignored; create it per machine,
 or let Android Studio write it when you open the project.
 
+## Playtesting on the PC (emulator)
+
+Because the game is two-player over Firebase, an Android emulator on the
+development PC is a complete second client (with its own `clientId`). Use it
+together with a phone, or run two emulators for a phone-free test.
+
+The snippets below use POSIX shell syntax; fish users can use the
+`golf12-emulator` wrapper or run a block with `bash -c '...'`.
+
+### One-time setup
+
+Requires the Android SDK command-line tools and, on Linux, KVM (`/dev/kvm`).
+
+```sh
+SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
+SDKM="$SDK/cmdline-tools/latest/bin"
+
+yes | "$SDKM/sdkmanager" "emulator" "system-images;android-34;google_apis;x86_64"
+
+echo no | "$SDKM/avdmanager" create avd \
+  -n golf12 \
+  -k "system-images;android-34;google_apis;x86_64" \
+  -d medium_phone
+```
+
+### Launch, install, and start
+
+Run from `android/`, after `./gradlew :app:assembleDebug`:
+
+```sh
+SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
+ADB="$SDK/platform-tools/adb"
+DEV=emulator-5554
+
+"$SDK/emulator/emulator" -avd golf12 -gpu auto -memory 3072 -no-snapshot -no-audio &
+"$ADB" -s "$DEV" wait-for-device
+until [ "$("$ADB" -s "$DEV" shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do
+  sleep 2
+done
+
+# Keep the virtual screen awake during a match
+"$ADB" -s "$DEV" shell svc power stayon true
+
+"$ADB" -s "$DEV" install -r app/build/outputs/apk/debug/app-debug.apk
+"$ADB" -s "$DEV" shell am start -n ca.claytonrogers.golf12/.MainActivity
+```
+
+Then create a room on the phone and join it from the emulator (or vice versa).
+
+> On the current development machine, the `golf12-emulator` wrapper in
+> `~/.local/bin` runs the launch/install/start sequence above.
+
+### Common commands
+
+```sh
+SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
+ADB="$SDK/platform-tools/adb"
+DEV=emulator-5554
+
+# Reinstall after rebuilding
+"$ADB" -s "$DEV" install -r app/build/outputs/apk/debug/app-debug.apk
+
+# Stop the emulator
+"$ADB" -s "$DEV" emu kill
+adb -s emulator-5554 emu kill
+
+# Restart the app
+"$ADB" -s "$DEV" shell am force-stop ca.claytonrogers.golf12
+"$ADB" -s "$DEV" shell am start -n ca.claytonrogers.golf12/.MainActivity
+
+# Screenshot and filtered log
+"$ADB" -s "$DEV" exec-out screencap -p > emulator-screen.png
+"$ADB" -s "$DEV" logcat | grep -iE "firebase|golf12|AndroidRuntime"
+```
+
+If `adb` or `emulator` is not on `PATH`, use the full paths shown above, or
+add `$HOME/Android/Sdk/platform-tools` and `$HOME/Android/Sdk/emulator` to it.
+
+### Two emulators (no phone)
+
+Create a second AVD, then give each emulator its own port:
+
+```sh
+SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
+ADB="$SDK/platform-tools/adb"
+
+echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd \
+  -n golf12b \
+  -k "system-images;android-34;google_apis;x86_64" \
+  -d medium_phone
+
+"$SDK/emulator/emulator" -avd golf12 -port 5554 &
+"$SDK/emulator/emulator" -avd golf12b -port 5556 &
+"$ADB" devices   # emulator-5554 and emulator-5556
+```
+
+Target one with `adb -s emulator-5554 ...` and the other with
+`adb -s emulator-5556 ...`.
+
 ## Notes
 
 - **Language**: Java, with a single Kotlin file (`ComposeGlue.kt`). Compose
