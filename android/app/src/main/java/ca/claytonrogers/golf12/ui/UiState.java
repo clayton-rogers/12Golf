@@ -85,6 +85,7 @@ public final class UiState {
     public GameState gameState;            // current turn phase (null before the deal)
     public String gamePrompt;              // GameState.toString()
     public boolean gameOver;
+    public boolean roundOver;              // final table shown, waiting for "Next"
     public boolean canAct;                 // myTurn && !gameOver (opponent moves gated out)
     public Hand myHand;                    // null until the game is dealt
     public Hand opponentHand;              // null until the game is dealt

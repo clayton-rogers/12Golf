@@ -345,8 +345,10 @@ object ComposeGlue {
         ) {
             // Fit the 12-card hands on the narrowest common phones, and allow the
             // middle piles to be a little larger than the hand cards.
+            val roundOver = state.roundOver
             val widthBudget = (maxWidth - HandGap * 5f) / 6f
-            val heightBudget = (maxHeight - 210.dp) / 7.42f
+            // Round-over adds a Next button below the piles.
+            val heightBudget = (maxHeight - (if (roundOver) 250.dp else 210.dp)) / 7.42f
             val cardWidth = minOf(widthBudget, heightBudget, 56.dp).coerceAtLeast(32.dp)
             val pileWidth = minOf(cardWidth * 1.3f, 74.dp)
 
@@ -388,10 +390,10 @@ object ComposeGlue {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = if (state.myTurn) {
-                                "Your turn — ${state.gamePrompt}"
-                            } else {
-                                "$opponentName's turn"
+                            text = when {
+                                roundOver -> "Round over — review the table"
+                                state.myTurn -> "Your turn — ${state.gamePrompt}"
+                                else -> "$opponentName's turn"
                             },
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = TextAlign.Center,
@@ -423,6 +425,12 @@ object ComposeGlue {
                                 kind = PileKind.DISCARD,
                                 onClick = { controller.chooseDiscardPile() }
                             )
+                        }
+                        if (roundOver) {
+                            Spacer(Modifier.height(10.dp))
+                            Button(onClick = { controller.showScores() }) {
+                                Text("Next")
+                            }
                         }
                     }
 

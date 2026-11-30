@@ -21,6 +21,8 @@ public class AppController implements GameRoom.Listener {
     private final Context context;
     private final UiState ui = new UiState();
     private GameRoom room;
+    /** True after the player has pressed "Next" on the final round layout. */
+    private boolean finalLayoutAcknowledged;
 
     public AppController(Context context) {
         this.context = context;
@@ -137,8 +139,22 @@ public class AppController implements GameRoom.Listener {
     }
 
     // ------------------------------------------------------------------
-    // Score screen actions
+    // Round-end / score screen actions
     // ------------------------------------------------------------------
+
+    /**
+     * Leaves the final table layout (shown when a round ends) and opens the
+     * completed round's score screen.
+     */
+    public void showScores() {
+        if (!ui.gameOver) {
+            return;
+        }
+        finalLayoutAcknowledged = true;
+        ui.roundOver = false;
+        ui.screen = UiState.Screen.SCORE;
+        ui.bump();
+    }
 
     /** Sets this player's ready flag to advance to the next round. */
     public void setReady() {
@@ -205,13 +221,24 @@ public class AppController implements GameRoom.Listener {
         ui.connectionLost = s.connectionLost;
         ui.opponentLeft = s.opponentLeft;
 
-        // Derive the screen: not dealt yet → room/waiting; over → score; else → game.
+        // At the end of a round, stay on the table so both players can see the
+        // final layout; "Next" moves to the score screen. Pressing Next is reset
+        // automatically when the next round is dealt.
+        if (!s.gameOver) {
+            finalLayoutAcknowledged = false;
+        }
         if (!s.gameActive) {
             ui.screen = UiState.Screen.ROOM;
+            ui.roundOver = false;
+        } else if (s.gameOver && !finalLayoutAcknowledged) {
+            ui.screen = UiState.Screen.GAME;
+            ui.roundOver = true;
         } else if (s.gameOver) {
             ui.screen = UiState.Screen.SCORE;
+            ui.roundOver = false;
         } else {
             ui.screen = UiState.Screen.GAME;
+            ui.roundOver = false;
         }
         ui.bump();
     }
@@ -275,6 +302,7 @@ public class AppController implements GameRoom.Listener {
         ui.myTurn = false;
         ui.gameState = null;
         ui.gameOver = false;
+        ui.roundOver = false;
         ui.gamePrompt = "";
         ui.canAct = false;
         ui.myHand = null;
@@ -290,5 +318,6 @@ public class AppController implements GameRoom.Listener {
         ui.maxRounds = Constants.NUMBER_OF_ROUNDS;
         ui.connectionLost = false;
         ui.opponentLeft = false;
+        finalLayoutAcknowledged = false;
     }
 }
