@@ -65,8 +65,18 @@ public class RoundEndFlowTest {
         controller.onSnapshot(snapshot(true, 1));
         assertTrue(controller.uiState().roundOver);
 
+        // Acknowledge round 1, so only the reset on the next deal clears the flag.
+        controller.showScores();
+        assertEquals(UiState.Screen.SCORE, controller.uiState().screen);
+
         controller.onSnapshot(snapshot(false, 2));
         assertEquals(UiState.Screen.GAME, controller.uiState().screen);
         assertFalse(controller.uiState().roundOver);
+
+        // The next round's end must pause on the table again: the acknowledgement
+        // applies to one round, not to the rest of the session.
+        controller.onSnapshot(snapshot(true, 2));
+        assertEquals(UiState.Screen.GAME, controller.uiState().screen);
+        assertTrue(controller.uiState().roundOver);
     }
 }
