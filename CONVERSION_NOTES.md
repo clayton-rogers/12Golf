@@ -189,10 +189,24 @@ games/<CODE>/
       - `RoomSnapshot` gained `cpuOpponent`; `UiState` gained `vsCpu`.
         `AppController.playVsCpu()` starts a match, and the room screen has a
         "Play vs CPU" button. The game header reads "Single Player".
-      - `CpuPlayerTest` (8 tests): pair-taking, king placement, low keeps, high-draw
+      - `CpuPlayerTest` (9 tests): pair-taking, king placement, low keeps, high-draw
         rejection, flip-under-high-card choice, card counting, delaying the end when
-        behind, and a full simulated 10-round match with legality assertions.
-      - Verified: **71/71** JVM tests pass and `:app:assembleDebug` produces the APK.
+        behind, ignoring a face-down discard top, and a full simulated 10-round match
+        with legality assertions.
+      - Verified: **74/74** JVM tests pass and `:app:assembleDebug` produces the APK.
+
+- [x] **Post-review fix — discard visibility model** (2026-11-30) — the discard pile
+      is now consistently modeled as face-up:
+      - `State` deals the initial discard card face up.
+      - `GolfGame` reveals the drawn card while it is being considered, reveals every
+        card entering the discard (including a replaced face-down hand card and a
+        rejected draw), and turns cards face down again when a reshuffle moves them
+        into the draw pile. The discard top stays face up.
+      - `CpuPlayer` now checks `isFaceUp` before reading, counting, or taking a
+        discard top, so it can never use a card whose value is not visible.
+      - Regression tests: initial discard is face up, all discard-entry paths leave a
+        face-up top, reshuffled draw-pile cards are face down, and a face-down discard
+        top is ignored by the CPU.
 
 - [x] **Post-review fixes** (2026-11-25) — addressed the code-review findings:
       explicit `FirebaseOptions` (startup crash); nested `players` map (room-creation

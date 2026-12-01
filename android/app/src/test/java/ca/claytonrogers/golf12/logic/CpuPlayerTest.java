@@ -65,8 +65,12 @@ public class CpuPlayerTest {
     }
 
     private static void setDiscardTop(State state, int value) {
+        setDiscardTop(state, value, true);
+    }
+
+    private static void setDiscardTop(State state, int value, boolean faceUp) {
         state.getDiscardPile().pop();
-        state.getDiscardPile().push(new Card(value, true, SUIT));
+        state.getDiscardPile().push(new Card(value, faceUp, SUIT));
     }
 
     private static void setDrawTop(State state, int value) {
@@ -220,6 +224,25 @@ public class CpuPlayerTest {
         f.cpu.decide(f.game, f.me, null); // decision observes the table
 
         assertEquals(0, f.cpu.remainingCopiesForTest(6));
+    }
+
+    @Test
+    public void doesNotUseAFaceDownDiscardTop() {
+        Fixture f = new Fixture(18);
+
+        // A visible 2 on the discard would be taken (it replaces a 9 in a 10+9 column),
+        // but a face-down card must not be read or counted.
+        int[] mine = values(10, 10, 10, 10, 10, 10,
+                             9,  9,  9,  9,  9,  9);
+        setHand(f.myHand(), mine, all(true));
+        setHand(f.opponentHand(), values(13, 13, 13, 13, 13, 13,
+                                          13, 13, 13, 13, 13, 13), all(false));
+        setDiscardTop(f.state, 2, false);
+
+        CpuPlayer.Action action = f.cpu.decide(f.game, f.me, null);
+
+        assertEquals(CpuPlayer.Type.DRAW, action.type);
+        assertEquals(4, f.cpu.remainingCopiesForTest(2));
     }
 
     // ------------------------------------------------------------------

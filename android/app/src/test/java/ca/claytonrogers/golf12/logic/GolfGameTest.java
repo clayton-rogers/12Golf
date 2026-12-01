@@ -198,6 +198,35 @@ public class GolfGameTest {
     }
 
     @Test
+    public void discardPileIsAlwaysFaceUp() {
+        Game g = new Game(3);
+
+        // Rejecting a drawn card puts it on the discard pile face up.
+        g.game.chooseDrawPile();
+        g.game.chooseDiscardPile();
+        assertTrue(g.state.getDiscardPile().peek().isFaceUp);
+        g.game.chooseHandCard(firstFaceDown(g));
+
+        // Replacing a face-down hand card reveals the old card on the discard pile.
+        int turn = g.game.getPlayerTurn();
+        int faceDown = firstFaceDown(g);
+        assertFalse(g.state.getPlayerHands()[turn].getCard(faceDown).isFaceUp);
+        g.game.chooseDrawPile();
+        g.game.chooseHandCard(faceDown);
+        assertTrue(g.state.getDiscardPile().peek().isFaceUp);
+
+        // Taking the discard and replacing a face-up card also leaves a face-up top.
+        int nextTurn = g.game.getPlayerTurn();
+        Hand hand = g.state.getPlayerHands()[nextTurn];
+        hand.flipCard(0);
+        Card replaced = hand.getCard(0);
+        g.game.chooseDiscardPile();
+        g.game.chooseHandCard(0);
+        assertSame(replaced, g.state.getDiscardPile().peek());
+        assertTrue(g.state.getDiscardPile().peek().isFaceUp);
+    }
+
+    @Test
     public void choosingDiscardAfterDrawMovesTopDrawCardToDiscard() {
         Game g = new Game(3);
         int turn = g.game.getPlayerTurn();
@@ -316,6 +345,12 @@ public class GolfGameTest {
         // discard card stays put.
         assertEquals(6, draw.size());
         assertEquals(1, g.state.getDiscardPile().size());
+        assertTrue(g.state.getDiscardPile().peek().isFaceUp);
+
+        // Cards returned to the draw pile are hidden again.
+        while (draw.size() > 0) {
+            assertFalse(draw.pop().isFaceUp);
+        }
     }
 
     // ------------------------------------------------------------------

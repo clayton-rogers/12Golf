@@ -13,7 +13,7 @@
 ## Commands (run from `android/`)
 
 ```sh
-./gradlew :app:testDebugUnitTest    # all 70 JVM unit tests; no emulator/network
+./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug        # debug APK
 ./gradlew :app:testDebugUnitTest --tests 'ca.claytonrogers.golf12.net.MoveReplayerTest'
 ```

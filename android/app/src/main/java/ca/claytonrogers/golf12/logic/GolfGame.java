@@ -35,14 +35,24 @@ public class GolfGame {
             return;
         }
 
+        // The drawn card is turned face up for the player to consider.
+        Card drawn = state.getDrawPile().peek();
+        if (drawn != null) {
+            drawn.isFaceUp = true;
+        }
         gameState = GameState.Draw_card_selected;
     }
 
     public void chooseDiscardPile() {
         if (gameState == GameState.Waiting_for_draw_selection) {
+            // The discard pile is always face up; normalize defensively.
+            Card top = state.getDiscardPile().peek();
+            if (top != null) {
+                top.isFaceUp = true;
+            }
             gameState = GameState.Discard_card_selected;
         } else if (gameState == GameState.Draw_card_selected) {
-            state.getDiscardPile().push(state.getDrawPile().pop());
+            pushToDiscard(state.getDrawPile().pop());
             gameState = GameState.Draw_card_discarded;
         } else {
             System.out.println("Tried to choose the discard pile while in state: " + gameState);
@@ -54,12 +64,12 @@ public class GolfGame {
             Card discardedCard = state.getDiscardPile().pop();
             discardedCard.isFaceUp = true;
             Card cardToBeDiscarded = state.getPlayerHands()[playerTurn].replaceCard(cardIndex, discardedCard);
-            state.getDiscardPile().push(cardToBeDiscarded);
+            pushToDiscard(cardToBeDiscarded);
         } else if (gameState == GameState.Draw_card_selected) {
             Card drawCard = state.getDrawPile().pop();
             drawCard.isFaceUp = true;
             Card cardToBeDiscarded = state.getPlayerHands()[playerTurn].replaceCard(cardIndex, drawCard);
-            state.getDiscardPile().push(cardToBeDiscarded);
+            pushToDiscard(cardToBeDiscarded);
         } else if (gameState == GameState.Draw_card_discarded) {
             if (state.getPlayerHands()[playerTurn].getCard(cardIndex).isFaceUp) {
                 // If the card to be flipped is already flipped over, then just ignore it.
@@ -103,10 +113,23 @@ public class GolfGame {
         Card topDiscardCard = discard.pop();
         int discardSize = discard.size();
         for (int i = 0; i < discardSize; i++) {
-            draw.push(discard.pop());
+            Card card = discard.pop();
+            card.isFaceUp = false; // back into the hidden draw pile
+            draw.push(card);
         }
+        topDiscardCard.isFaceUp = true; // the discard top is always visible
         discard.push(topDiscardCard);
         draw.shuffle(random);
+    }
+
+    /**
+     * Puts a card on the discard pile. The discard pile is always face up by rule, so
+     * every card entering it is revealed (including a face-down hand card that was
+     * replaced).
+     */
+    private void pushToDiscard(Card card) {
+        card.isFaceUp = true;
+        state.getDiscardPile().push(card);
     }
 
     private void incrementPlayer() {

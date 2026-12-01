@@ -9,6 +9,7 @@ import java.util.Set;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Unit tests for {@link State}, covering the deal and — critically for the lockstep
@@ -61,6 +62,13 @@ public class StateTest {
         collectDeck(state.getDrawPile(), seen);
         collectDeck(state.getDiscardPile(), seen);
         assertEquals(52, seen.size());
+    }
+
+    @Test
+    public void initialDiscardIsFaceUp() {
+        State state = new State(2, new Random(42));
+        assertNotNull(state.getDiscardPile().peek());
+        assertTrue(state.getDiscardPile().peek().isFaceUp);
     }
 
     @Test

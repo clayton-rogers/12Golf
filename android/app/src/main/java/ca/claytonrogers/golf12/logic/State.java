@@ -31,12 +31,14 @@ public class State {
                 playerHands[player].setCard(cardIndex, drawPile.pop());
             }
         }
-        // Add a card to the discard
+        // Add a card to the discard. The discard pile is always face up by rule.
         Deck discardPile = new Deck();
-        discardPile.push(drawPile.pop());
+        Card initialDiscard = drawPile.pop();
+        initialDiscard.isFaceUp = true;
+        discardPile.push(initialDiscard);
         this.drawPile = drawPile;
         this.discardPile = discardPile;
-        // What remains of the deck is in the draw pile
+        // What remains of the deck is in the draw pile (face down).
     }
 
     public Deck getDiscardPile() {

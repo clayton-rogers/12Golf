@@ -167,7 +167,8 @@ public final class CpuPlayer {
             return Action.draw();
         }
         Card top = state.getDiscardPile().peek();
-        if (top == null) {
+        if (top == null || !top.isFaceUp) {
+            // The discard top is face-up by rule; if it somehow is not, do not peek.
             return Action.draw();
         }
         double bias = endBias(state, me, hidden, scoreCard);
@@ -180,7 +181,8 @@ public final class CpuPlayer {
             return Action.discard(); // reject, then flip the last face-down card
         }
         Card drawn = state.getDrawPile().peek();
-        if (drawn == null) {
+        if (drawn == null || !drawn.isFaceUp) {
+            // The drawn card is revealed by rule; if it somehow is not, do not peek.
             return Action.discard();
         }
         double bias = endBias(state, me, hidden, scoreCard);
@@ -204,7 +206,8 @@ public final class CpuPlayer {
             return Action.keep(firstHidden(state.getPlayerHands()[me]));
         }
         Card top = state.getDiscardPile().peek();
-        if (top == null) {
+        if (top == null || !top.isFaceUp) {
+            // Defensive: never evaluate a card whose value is not visible.
             return Action.keep(firstHidden(state.getPlayerHands()[me]));
         }
         double bias = endBias(state, me, hidden, scoreCard);
@@ -423,13 +426,13 @@ public final class CpuPlayer {
             }
         }
         Card discardTop = state.getDiscardPile().peek();
-        if (discardTop != null) {
+        if (discardTop != null && discardTop.isFaceUp) {
             markSeen(discardTop);
         }
         if (game.getGameState() == GameState.Draw_card_selected) {
             // The drawn card is face up while the player decides whether to keep it.
             Card drawn = state.getDrawPile().peek();
-            if (drawn != null) {
+            if (drawn != null && drawn.isFaceUp) {
                 markSeen(drawn);
             }
         }
