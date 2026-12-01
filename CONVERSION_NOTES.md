@@ -170,6 +170,30 @@ games/<CODE>/
       `HowToPlayScreen` in `ComposeGlue.kt`. Verified: compiles + packages,
       61/61 tests still green.
 
+- [x] **Addition — Single-player vs CPU** (2026-11-30) — an offline match with no
+      Firebase or network involvement.
+      - `logic/CpuPlayer.java` — pure-JVM heuristic AI (unit-testable, no Android
+        imports). It only uses information a human could see: face-up cards, the
+        discard top, the card being considered, and a memory of seen cards. It
+        takes pairs, replaces high cards, rejects bad draws to flip face-down
+        cards, avoids feeding the opponent a match, counts burned ranks, and
+        uses the score differential to rush or delay the end of a round. Fun
+        names: Frank, Carl, Lisa, Anne, etc.
+      - `net/GameSession.java` — shared action interface implemented by both
+        `GameRoom` and `LocalGame`.
+      - `net/LocalGame.java` — owns the same `State`/`GolfGame`/`ScoreCard` as a
+        room and emits `RoomSnapshot`, so the UI has one code path. Player 0 is
+        the human, player 1 the CPU. Every individual CPU action is delayed
+        600 ms on the main-thread `Handler`; pause/resume cancels and reschedules.
+        The CPU is automatically ready between rounds.
+      - `RoomSnapshot` gained `cpuOpponent`; `UiState` gained `vsCpu`.
+        `AppController.playVsCpu()` starts a match, and the room screen has a
+        "Play vs CPU" button. The game header reads "Single Player".
+      - `CpuPlayerTest` (8 tests): pair-taking, king placement, low keeps, high-draw
+        rejection, flip-under-high-card choice, card counting, delaying the end when
+        behind, and a full simulated 10-round match with legality assertions.
+      - Verified: **71/71** JVM tests pass and `:app:assembleDebug` produces the APK.
+
 - [x] **Post-review fixes** (2026-11-25) — addressed the code-review findings:
       explicit `FirebaseOptions` (startup crash); nested `players` map (room-creation
       crash); discard-pile pickup enabled; action gating moved to `GameState` helpers

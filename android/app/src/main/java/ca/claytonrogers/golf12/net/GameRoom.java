@@ -45,7 +45,7 @@ import ca.claytonrogers.golf12.logic.State;
  * <b>Threading:</b> all Firebase listener callbacks and all UI actions run on the main
  * thread, so no synchronization is needed.
  */
-public class GameRoom {
+public class GameRoom implements GameSession {
 
     /**
      * Callbacks delivered to the UI. All are invoked on the main thread.
@@ -764,6 +764,7 @@ public class GameRoom {
                 IAmReady,
                 opponentReady,
                 connectionLost,
-                opponentLeft);
+                opponentLeft,
+                false);
     }
 }

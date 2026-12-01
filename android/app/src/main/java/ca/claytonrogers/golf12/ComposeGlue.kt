@@ -220,6 +220,22 @@ object ComposeGlue {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { controller.playVsCpu() },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Play vs CPU")
+                }
+                Text(
+                    "Practice against the computer — no connection needed.",
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(8.dp))
+                HorizontalDivider()
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { controller.createRoom() },
                     enabled = state.myName.isNotBlank(),
@@ -286,15 +302,17 @@ object ComposeGlue {
 
             RuleSection("Setting Up") {
                 Text("• Each player is dealt 12 cards, all face down, laid out in 6 columns of 2.")
-                Text("• One face-down card starts the discard pile. The remaining 27 cards form the draw pile.")
+                Text("• One face-up card starts the discard pile. The remaining 27 cards form the draw pile.")
                 Text("• A random player goes first.")
             }
 
             RuleSection("Your Turn") {
-                Text("On your turn, do exactly one of these three things:")
-                Text("1.  Draw — take the top card of the draw pile into your hand (it goes in face up), then put any one card from your hand on the discard pile.")
-                Text("2.  Discard — take the top card of the discard pile into your hand (it goes in face up), then put any one card from your hand on the discard pile.")
-                Text("3.  Draw and discard — take the top card of the draw pile and put it straight onto the discard pile (it does not go into your hand), then flip one face-down card in your hand face up.")
+                Text("On your turn, choose one of the two piles:")
+                Text("1.  Discard — take the top card of the discard pile and put it face up in one of your 12 spots. The card that was in that spot goes onto the discard pile.")
+                Text("2.  Draw — take the top card of the draw pile, face up, then decide:")
+                Text("     •  Keep it — put it face up in one of your 12 spots. The card that was in that spot goes onto the discard pile.")
+                Text("     •  Reject it — put it straight onto the discard pile, then turn one of your face-down cards face up.")
+                Text("Either way, the card that goes onto the discard pile is always the one you just replaced.")
             }
 
             RuleSection("Ending a Round") {
@@ -363,7 +381,11 @@ object ComposeGlue {
 
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Room ${state.activeRoomCode}", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (state.vsCpu) "Single Player"
+                        else "Room ${state.activeRoomCode}",
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     Spacer(Modifier.weight(1f))
                     Text("Round ${state.round}/${state.maxRounds}", style = MaterialTheme.typography.titleMedium)
                     TextButton(onClick = { controller.leaveRoom() }) { Text("Leave") }

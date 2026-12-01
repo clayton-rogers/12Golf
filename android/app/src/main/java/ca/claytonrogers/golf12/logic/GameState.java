@@ -39,10 +39,11 @@ public enum GameState {
             case Waiting_for_draw_selection:
                 return "Select the draw or discard pile.";
             case Draw_card_discarded:
+                return "Select a face-down card to flip.";
             case Discard_card_selected:
-                return "Select a card from the hand.";
+                return "Select one of your cards to replace.";
             case Draw_card_selected:
-                return "Select the discard pile or hand.";
+                return "Select the discard pile, or one of your cards to replace.";
             case Game_Over:
                 return "Game Over.";
         }

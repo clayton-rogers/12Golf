@@ -4,23 +4,26 @@ import android.content.Context;
 
 import ca.claytonrogers.golf12.logic.Constants;
 import ca.claytonrogers.golf12.net.GameRoom;
+import ca.claytonrogers.golf12.net.GameSession;
+import ca.claytonrogers.golf12.net.LocalGame;
 import ca.claytonrogers.golf12.net.RoomSnapshot;
 
 /**
- * Bridges the Compose UI (the single Kotlin file) and the networking layer
- * ({@link GameRoom}). It owns the {@link GameRoom}, implements its
- * {@link GameRoom.Listener}, and translates every snapshot into the flat
+ * Bridges the Compose UI (the single Kotlin file) and the game session layer
+ * ({@link GameRoom} for online play, {@link LocalGame} for the offline CPU match).
+ * It owns the active {@link GameSession}, implements the
+ * {@link GameRoom.Listener} snapshot contract, and translates every snapshot into the flat
  * {@link UiState} the screens read. All actions are no-ops when not applicable
  * (the game logic is the source of truth for legality).
  * <p>
- * Everything runs on the main thread (Firebase listener callbacks and UI actions),
+ * Everything runs on the main thread (Firebase/CPU callbacks and UI actions),
  * so no synchronization is needed.
  */
 public class AppController implements GameRoom.Listener {
 
     private final Context context;
     private final UiState ui = new UiState();
-    private GameRoom room;
+    private GameSession room;
     /** True after the player has pressed "Next" on the final round layout. */
     private boolean finalLayoutAcknowledged;
 
@@ -55,8 +58,13 @@ public class AppController implements GameRoom.Listener {
             ui.bump();
             return;
         }
+        if (room != null) {
+            room.leave();
+            room = null;
+        }
         String code = GameRoom.generateRoomCode();
         room = GameRoom.createRoom(context, code, name, this);
+        ui.vsCpu = false;
         ui.inRoom = true;
         ui.joining = false;
         ui.roomError = null;
@@ -86,12 +94,46 @@ public class AppController implements GameRoom.Listener {
             ui.bump();
             return;
         }
+        if (room != null) {
+            room.leave();
+            room = null;
+        }
         ui.roomError = null;
         ui.joining = true;
         // The join completes asynchronously: the first onSnapshot signals success,
         // onRoomNotFound / onVersionMismatch signal failure.
         room = GameRoom.joinRoom(context, code, name, this);
+        ui.vsCpu = false;
         ui.bump();
+    }
+
+    /**
+     * Starts an offline match against the computer. No room code, account, or network
+     * connection is involved; the local game uses the human as player 0 and the CPU as
+     * player 1.
+     */
+    public void playVsCpu() {
+        if (room != null) {
+            room.leave();
+            room = null;
+        }
+        String name = ui.myName.trim();
+        if (name.isEmpty()) {
+            name = "You";
+        }
+        LocalGame local = new LocalGame(name, this);
+        room = local;
+        ui.inRoom = true;
+        ui.joining = false;
+        ui.roomError = null;
+        ui.activeRoomCode = null;
+        ui.myPlayerNumber = 0;
+        ui.player0Name = name;
+        ui.player1Name = local.cpuName();
+        ui.opponentJoined = true;
+        ui.vsCpu = true;
+        ui.bump();
+        local.start();
     }
 
     /** Shows the How-to-Play (rules) screen on top of the room screen. */
@@ -195,10 +237,13 @@ public class AppController implements GameRoom.Listener {
         ui.player0Name = s.player0Name;
         ui.player1Name = s.player1Name;
         ui.opponentJoined = s.opponentJoined;
-        ui.myName = s.myName();
+        if (!s.cpuOpponent && s.myName() != null) {
+            ui.myName = s.myName();
+        }
 
         ui.round = s.round;
         ui.myTurn = s.myTurn;
+        ui.vsCpu = s.cpuOpponent;
         ui.gameState = s.gameState;
         ui.gameOver = s.gameOver;
         ui.gamePrompt = s.gameState == null ? "" : s.gameState.toString();
@@ -300,6 +345,7 @@ public class AppController implements GameRoom.Listener {
         ui.opponentJoined = false;
         ui.round = 0;
         ui.myTurn = false;
+        ui.vsCpu = false;
         ui.gameState = null;
         ui.gameOver = false;
         ui.roundOver = false;

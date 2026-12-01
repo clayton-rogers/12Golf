@@ -36,6 +36,7 @@ public final class RoomSnapshot {
     public final boolean opponentReady;
     public final boolean connectionLost;   // listener cancelled / no fresh data
     public final boolean opponentLeft;     // opponent was present, then removed their node
+    public final boolean cpuOpponent;       // offline match against the computer
 
     RoomSnapshot(
             String roomCode,
@@ -57,7 +58,8 @@ public final class RoomSnapshot {
             boolean IAmReady,
             boolean opponentReady,
             boolean connectionLost,
-            boolean opponentLeft) {
+            boolean opponentLeft,
+            boolean cpuOpponent) {
         this.roomCode = roomCode;
         this.myPlayerNumber = myPlayerNumber;
         this.player0Name = player0Name;
@@ -78,6 +80,7 @@ public final class RoomSnapshot {
         this.opponentReady = opponentReady;
         this.connectionLost = connectionLost;
         this.opponentLeft = opponentLeft;
+        this.cpuOpponent = cpuOpponent;
     }
 
     public String myName() {

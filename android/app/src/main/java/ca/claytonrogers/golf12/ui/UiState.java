@@ -82,6 +82,7 @@ public final class UiState {
 
     public int round;                      // 1-based
     public boolean myTurn;
+    public boolean vsCpu;                  // offline single-player match
     public GameState gameState;            // current turn phase (null before the deal)
     public String gamePrompt;              // GameState.toString()
     public boolean gameOver;
